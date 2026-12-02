@@ -78,8 +78,9 @@ REGISTRY: Dict[Tuple[str, str], Prescription] = dict((
         cause="X browser cookies (AUTH_TOKEN/CT0) are not configured",
         fix_nl=(
             "log into x.com in your browser and re-run (cookies detected "
-            "automatically), or add XAI_API_KEY to your .env (get key at "
-            "api.x.ai), or add XQUIK_API_KEY to your .env (get key at xquik.com)"
+            "automatically), or set AUTH_TOKEN and CT0 manually in your .env "
+            "if browser cookies cannot be read, or add XAI_API_KEY to your .env "
+            "(get key at api.x.ai), or add XQUIK_API_KEY to your .env (get key at xquik.com)"
         ),
         fix_cli=SETUP_BROWSER_COOKIES_CLI,
         anchor="api-keys-env",
@@ -92,10 +93,48 @@ REGISTRY: Dict[Tuple[str, str], Prescription] = dict((
         anchor="api-keys-env",
     ),
     _entry(
+        "x", "xai_error",
+        cause="the xAI X search backend failed this run",
+        fix_nl=(
+            "check XAI_API_KEY and its chat/model permissions in console.x.ai, "
+            "confirm LAST30DAYS_X_MODEL names an available model, then re-run"
+        ),
+        fix_cli="XAI_API_KEY=<your-xai-key> LAST30DAYS_X_MODEL=<available-xai-model>",
+        anchor="api-keys-env",
+    ),
+    _entry(
+        "x", "xai_payment_required",
+        cause="the xAI X search backend has no available credits",
+        fix_nl="check xAI billing and credits in console.x.ai, then re-run",
+        fix_cli=f'{ENGINE_CLI} "<topic>" --search x',
+        anchor="api-keys-env",
+    ),
+    _entry(
+        "x", "xai_rate_limited",
+        cause="the xAI X search backend hit its rate limit",
+        fix_nl="wait for the xAI rate limit to reset, then re-run",
+        fix_cli=f'{ENGINE_CLI} "<topic>" --search x',
+        anchor="api-keys-env",
+    ),
+    _entry(
+        "x", "xai_timeout",
+        cause="the xAI X search backend timed out",
+        fix_nl="xAI timed out; retry the run or select another configured X backend",
+        fix_cli=f'{ENGINE_CLI} "<topic>" --search x',
+        anchor="api-keys-env",
+    ),
+    _entry(
+        "x", "xai_unavailable",
+        cause="the xAI X search backend failed this run",
+        fix_nl="retry xAI later or select another configured X backend",
+        fix_cli=f'{ENGINE_CLI} "<topic>" --search x',
+        anchor="api-keys-env",
+    ),
+    _entry(
         "x", "grok_cli_missing",
         cause="the Grok CLI is not installed, so the keyless X path is unavailable",
         fix_nl=(
-            "install the Grok CLI (curl -fsSL https://x.ai/cli/install.sh | bash) "
+            "install the Grok CLI (npm install -g @xai-official/grok, or the installer at https://x.ai/cli/install.sh) "
             "and sign in with `grok login` to search X without any X credential"
         ),
         fix_cli="npm install -g @xai-official/grok",
@@ -109,18 +148,20 @@ REGISTRY: Dict[Tuple[str, str], Prescription] = dict((
         anchor="api-keys-env",
     ),
     # Official X path (an official-only host per env.x_policy, or an explicit
-    # xapi pin). Copy is limited to the connector lane, X_BEARER_TOKEN,
-    # XAI_API_KEY, and X API credits; the bearer path is described as
-    # about a week, never as parity with the connector. Anchors point at
+    # xapi pin). Copy is limited to the host X lanes (Grok Bot's built-in X
+    # tools, then the X for Grok Bot connector), X_BEARER_TOKEN, XAI_API_KEY,
+    # and X API credits; the bearer path is described as about a week, never
+    # as parity with the host lanes. Anchors point at
     # the CONFIGURATION.md Grok Bot subsection (slug grok-bot).
     _entry(
         "x", "bearer_missing",
         cause=(
-            "no official X path is configured (X connector, X_BEARER_TOKEN, "
-            "or XAI_API_KEY)"
+            "no official X path is configured (Grok Bot X tools, X connector, "
+            "X_BEARER_TOKEN, or XAI_API_KEY)"
         ),
         fix_nl=(
-            "add the X for Grok Bot plugin and connect X in Grok Bot settings (full 30-day coverage), or set "
+            "fetch X with Grok Bot's built-in X tools and pass the posts with --x-posts, or add the X for Grok Bot "
+            "plugin and connect X in Grok Bot settings (full 30-day coverage), or set "
             f"X_BEARER_TOKEN from the X developer console ({BEARER_COVERAGE_NOTE}), "
             "or set XAI_API_KEY from console.x.ai"
         ),
@@ -151,12 +192,12 @@ REGISTRY: Dict[Tuple[str, str], Prescription] = dict((
     _entry(
         "x", "connector_missing",
         cause=(
-            "the X connector lane was declared but no connector result was "
+            "the host X lane was declared but no host-fetched result was "
             "passed to the engine"
         ),
         fix_nl=(
-            "add the X for Grok Bot plugin and connect X in Grok Bot settings (full 30-day coverage) and pass the "
-            "connector's posts with --x-posts, or set X_BEARER_TOKEN from the X "
+            "fetch X with Grok Bot's built-in X tools (or the X for Grok Bot connector) and pass the "
+            "posts with --x-posts, or unset LAST30DAYS_X_HOST_LANE and set X_BEARER_TOKEN from the X "
             f"developer console ({BEARER_COVERAGE_NOTE})"
         ),
         fix_cli=f'{ENGINE_CLI} "<topic>" --x-posts <path-to-x-posts.json>',
@@ -183,20 +224,6 @@ REGISTRY: Dict[Tuple[str, str], Prescription] = dict((
         anchor="bluesky-app-password-format-and-search-host",
     ),
     _entry(
-        "youtube", "transcription_key_missing",
-        cause=(
-            "no transcription provider key for the caption-free transcript "
-            "backstop (GROQ_API_KEY or OPENAI_API_KEY)"
-        ),
-        fix_nl=(
-            "add a free Groq key from console.groq.com to "
-            "~/.config/last30days/.env so caption-free videos still get "
-            "transcripts (OPENAI_API_KEY also works as the paid backstop)"
-        ),
-        fix_cli="GROQ_API_KEY=<your-groq-key>",
-        anchor="api-keys-env",
-    ),
-    _entry(
         "digg", "pp_cli_missing",
         cause="digg-pp-cli is not installed",
         fix_nl=(
@@ -215,6 +242,20 @@ REGISTRY: Dict[Tuple[str, str], Prescription] = dict((
         fix_nl=(
             "reinstall the Digg CLI (re-run the Printing Press install) so "
             "the binary actually executes; it is installed but not serving"
+        ),
+        fix_cli=_DIGG_PP_INSTALL_CLI,
+        anchor="first-run-onboarding",
+    ),
+    _entry(
+        "digg", "pp_cli_outdated",
+        cause=(
+            "digg-pp-cli is an older release: it searches only Digg's AI and "
+            "tech sections and reports no engagement scores"
+        ),
+        fix_nl=(
+            "re-run the Printing Press install to upgrade the Digg CLI so it "
+            "searches every Digg topic with engagement scores; Digg keeps "
+            "working on AI and tech until then"
         ),
         fix_cli=_DIGG_PP_INSTALL_CLI,
         anchor="first-run-onboarding",

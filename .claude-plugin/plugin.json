@@ -1,7 +1,7 @@
 {
   "name": "all-skills",
-  "version": "1.0.0",
-  "description": "Coleção pessoal de skills (440) para Claude Code local e na nuvem.",
+  "version": "1.1.0",
+  "description": "Coleção pessoal de skills (527) para Claude Code local e na nuvem.",
   "author": { "name": "edomadeirantc" },
   "skills": "./skills/"
 }

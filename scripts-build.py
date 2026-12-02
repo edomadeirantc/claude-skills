@@ -4,6 +4,7 @@ DST = os.path.join(H, 'claude-skills')
 SRC = ['.omp/agent/skills', '.cursor/skills', '.claude/skills', '.agents/skills', '.codex/skills']
 EX = shutil.ignore_patterns('node_modules', '.git', '__pycache__', '.venv', 'venv', '.pytest_cache',
                             '.env', '.env.local', '*.pyc', '.DS_Store')
+for n in ('omp-orchestrator', 'saas-agentico-premium'): pick.pop(n, None)  # internas: detalhes de produção; ficam só no backup privado
 
 cands = {}
 for r in SRC:
